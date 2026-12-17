@@ -1,0 +1,19 @@
+{
+  "name": "Video Technician Assistant",
+  "short_name": "Video Technician",
+  "description": "Guided video equipment operation and troubleshooting",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#edf1f5",
+  "theme_color": "#183653",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
