@@ -132,6 +132,16 @@ input, select, textarea { max-width: 100%; font-size: max(16px, 1rem); }
 @media (prefers-reduced-motion: reduce) {
   .progress-fill { transition: none; }
 }
+
+.problem-report label { display: block; font-weight: bold; margin: 16px 0 6px; }
+.problem-report input, .problem-report textarea, .problem-report select {
+  display: block; width: 100%; padding: 12px; font: inherit; font-size: 16px;
+  border: 1px solid #a8b8c7; border-radius: 8px; color: #202b38; background: white;
+}
+.problem-report textarea { resize: vertical; }
+.report-text { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f6f9; padding: 14px; border-radius: 8px; font: inherit; line-height: 1.45; }
+.report-hint { color: #53697c; font-size: 14px; }
+#reportResult { margin-top: 20px; }
 </style>
 </head>
 
@@ -205,7 +215,11 @@ function openSection(section) {
   document.getElementById("home").style.display = "none";
   document.getElementById("content").style.display = "block";
 
-if (section === "diagnosis") {
+if (section === "report") {
+    showProblemReport();
+    return;
+  }
+  if (section === "diagnosis") {
   showDiagnosis();
   return;
 }
@@ -225,6 +239,90 @@ if (section === "diagnosis") {
   const item = descriptions[section];
   document.getElementById("sectionBody").innerHTML =
     `<h2>${item[0]}</h2><p>${item[1]}</p>`;
+}
+
+function showProblemReport() {
+  const container = document.getElementById("sectionBody");
+  container.innerHTML = `
+    <h2>Report a Problem</h2>
+    <p>Record what you saw and what you did. You can download the report when it is ready.</p>
+    <form id="problemReport" class="problem-report">
+      <label for="reportCentre">Centre</label>
+      <input id="reportCentre" name="centre" list="reportCentres" required placeholder="Enter a centre">
+      <datalist id="reportCentres"><option value="Suva"><option value="Lautoka"><option value="Nadi"></datalist>
+      <label for="reportDate">Date</label>
+      <input id="reportDate" name="date" type="date" required>
+      <label for="reportEquipment">Equipment or area</label>
+      <input id="reportEquipment" name="equipment" required placeholder="e.g. front-of-house screens">
+      <label for="reportProblem">What happened?</label>
+      <textarea id="reportProblem" name="problem" rows="4" required placeholder="Describe the problem you observed."></textarea>
+      <label for="reportAction">What did you do?</label>
+      <textarea id="reportAction" name="action" rows="3" placeholder="List any checks or actions taken."></textarea>
+      <label for="reportStatus">Current status</label>
+      <select id="reportStatus" name="status">
+        <option>Still investigating</option>
+        <option>Resolved</option>
+        <option>Needs follow-up</option>
+      </select>
+      <button class="action-button" type="submit">Prepare report</button>
+    </form>
+    <section id="reportResult" hidden aria-live="polite">
+      <h3>Report ready</h3>
+      <pre id="reportText" class="report-text"></pre>
+      <button class="action-button" id="downloadReport" type="button">Download report</button>
+      <p class="report-hint">Edit the fields above and prepare the report again if needed.</p>
+    </section>`;
+  const form = document.getElementById("problemReport");
+  const now = new Date();
+  form.elements.date.value = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+  let report = "";
+  form.addEventListener("input", event => {
+    if (event.target.setCustomValidity) event.target.setCustomValidity("");
+    report = "";
+    document.getElementById("reportResult").hidden = true;
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    for (const name of ["centre", "equipment", "problem"]) {
+      const field = form.elements.namedItem(name);
+      if (!field.value.trim()) {
+        field.setCustomValidity("Please complete this field.");
+        field.reportValidity();
+        return;
+      }
+    }
+    const fields = new FormData(form);
+    report = [
+      "Video Technician Assistant — Problem Report",
+      "Centre: " + String(fields.get("centre")).trim(),
+      "Date: " + fields.get("date"),
+      "Equipment or area: " + String(fields.get("equipment")).trim(),
+      "",
+      "What happened?",
+      String(fields.get("problem")).trim(),
+      "",
+      "Actions taken",
+      String(fields.get("action")).trim() || "None recorded",
+      "",
+      "Current status: " + fields.get("status")
+    ].join("\n");
+    document.getElementById("reportText").textContent = report;
+    document.getElementById("reportResult").hidden = false;
+    document.getElementById("reportResult").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  document.getElementById("downloadReport").addEventListener("click", () => {
+    if (!report) return;
+    const url = URL.createObjectURL(new Blob([report], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "video-problem-report-" + form.elements.date.value + ".txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 }
 
 function showDiagnosis() {
