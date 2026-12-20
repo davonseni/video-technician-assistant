@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Technician Administration Preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#edf1f5;color:#202b38;font:16px Arial,sans-serif}header{background:#183653;color:white;text-align:center;padding:22px 15px;border-radius:12px}h1{font-size:24px;margin:0 0 8px}header p{color:#d7e5f2;margin:0}main{max-width:600px;margin:22px auto}section{background:white;border-radius:10px;padding:20px;box-shadow:0 2px 6px #00000018}h2{margin:0 0 8px;color:#183653}p{line-height:1.45}.muted{color:#53697c;font-size:14px}input,select{font:inherit;padding:12px;border:1px solid #a8b8c7;border-radius:8px;width:100%;background:white;color:inherit}label{display:block;margin:16px 0 6px;font-weight:bold}.card{margin-top:14px;padding:16px;background:#f3f6f9;border-radius:10px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.name{font-size:18px;font-weight:bold;color:#183653}.badge{font-size:13px;font-weight:bold;padding:6px 10px;border-radius:20px}.Pending{background:#fff4d9;color:#765000}.Approved{background:#e3f4e9;color:#17603d}.Suspended{background:#fce5e5;color:#8b2424}.notice{margin-top:16px;color:#53697c;font-size:13px}button{font:inherit;background:#183653;color:white;border:0;border-radius:8px;padding:10px 15px;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #53718d;outline-offset:2px}
+details{margin-top:12px;border-top:1px solid #d4dee7;padding-top:12px}summary{cursor:pointer;color:#183653;font-weight:bold}summary:focus-visible{outline:3px solid #53718d;outline-offset:3px}details p{margin:8px 0}
+/* Phone and tablet layout */
+body { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.menu-button { min-height: 48px; line-height: 1.35; overflow-wrap: anywhere; }
+button, a.menu-button { touch-action: manipulation; }
+.back-button, .action-button { min-height: 44px; }
+input, select, textarea { max-width: 100%; font-size: max(16px, 1rem); }
+@media (max-width: 480px) {
+  header { padding: 18px 12px; }
+  header h1, h1 { font-size: 21px; }
+  main { margin: 14px auto; }
+  #content, section { padding: 14px; }
+  .menu-button { padding: 14px; margin: 9px 0; }
+  .step-card, .card { padding: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill { transition: none; }
+}
+</style></head><body><header><h1>Video Technician Assistant</h1><p>Technician Administration</p></header><main><p><a href="index.html" style="color:#183653;font-weight:bold">← Home</a></p><section><h2>Technicians</h2><p class="muted">View technician profiles and their current status.</p><label for="search">Search</label><input id="search" placeholder="Search by name or centre"><label for="filter">Status</label><select id="filter"><option>All</option><option>Pending</option><option>Approved</option><option>Suspended</option></select><p id="count" class="muted" aria-live="polite"></p><div id="cards"></div><p class="notice">Preview with sample profiles. Changes are not saved.</p></section></main>
+<script>
+const profiles=[{name:'Alex Morgan',centres:['Suva','Nadi'],status:'Pending',specialty:'Studio cameras',experience:'2 years'},{name:'Sam Taylor',centres:['Lautoka','Nadi'],status:'Approved',specialty:'Video routing',experience:'5 years'},{name:'Jordan Lee',centres:['Nadi'],status:'Suspended',specialty:'Display systems',experience:'3 years'}];
+const search=document.getElementById('search'),filter=document.getElementById('filter'),cards=document.getElementById('cards'),count=document.getElementById('count');
+function render(){const q=search.value.toLowerCase().trim();const list=profiles.filter(p=>(filter.value==='All'||p.status===filter.value)&&[p.name,...p.centres].join(' ').toLowerCase().includes(q));cards.replaceChildren();count.textContent=list.length+' technician'+(list.length===1?'':'s');for(const p of list){const card=document.createElement('article');card.className='card';const row=document.createElement('div');row.className='row';const name=document.createElement('span');name.className='name';name.textContent=p.name;const badge=document.createElement('span');badge.className='badge '+p.status;badge.textContent=p.status;row.append(name,badge);const loc=document.createElement('p');loc.className='muted';loc.textContent='Centres: '+p.centres.join(', ');const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Profile details';details.append(summary);for(const [label,value] of [['Specialty',p.specialty],['Experience',p.experience]]){const line=document.createElement('p');line.textContent=label+': '+value;details.append(line)}card.append(row,loc,details);cards.append(card)}if(!list.length){const empty=document.createElement('p');empty.textContent='No matching technicians.';cards.append(empty)}}search.addEventListener('input',render);filter.addEventListener('change',render);render();
+</script></body></html>

@@ -114,6 +114,24 @@ button {
   padding: 16px;
   border-radius: 8px;
 }
+
+/* Phone and tablet layout */
+body { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.menu-button { min-height: 48px; line-height: 1.35; overflow-wrap: anywhere; }
+button, a.menu-button { touch-action: manipulation; }
+.back-button, .action-button { min-height: 44px; }
+input, select, textarea { max-width: 100%; font-size: max(16px, 1rem); }
+@media (max-width: 480px) {
+  header { padding: 18px 12px; }
+  header h1, h1 { font-size: 21px; }
+  main { margin: 14px auto; }
+  #content, section { padding: 14px; }
+  .menu-button { padding: 14px; margin: 9px 0; }
+  .step-card, .card { padding: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill { transition: none; }
+}
 </style>
 </head>
 
@@ -132,6 +150,7 @@ button {
   <button class="menu-button" onclick="openSection('instructions')">📘 Technical Instructions</button>
   <button class="menu-button" onclick="openSection('report')">📝 Report a Problem</button>
   <button class="menu-button" onclick="openSection('development')">🎓 My Technician Development</button>
+  <a class="menu-button" style="text-decoration:none" href="technician-administration.html">Technician Administration</a>
 </div>
 
 <div id="content">
