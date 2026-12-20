@@ -142,6 +142,15 @@ input, select, textarea { max-width: 100%; font-size: max(16px, 1rem); }
 .report-text { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f6f9; padding: 14px; border-radius: 8px; font: inherit; line-height: 1.45; }
 .report-hint { color: #53697c; font-size: 14px; }
 #reportResult { margin-top: 20px; }
+
+.guide-controls label { display: block; font-weight: bold; margin: 12px 0 6px; }
+.guide-controls input { width: 100%; padding: 12px; border: 1px solid #a8b8c7; border-radius: 8px; font: inherit; }
+.guide-card { background: #f3f6f9; padding: 15px; border-radius: 10px; margin: 10px 0; }
+.guide-card summary { cursor: pointer; font-weight: bold; color: #183653; min-height: 32px; }
+.guide-card summary:focus-visible { outline: 3px solid #53718d; outline-offset: 3px; }
+.guide-category { color: #53697c; font-size: 14px; }
+.guide-card ol { padding-left: 24px; line-height: 1.5; }
+.guide-card li { margin: 8px 0; }
 </style>
 </head>
 
@@ -215,7 +224,11 @@ function openSection(section) {
   document.getElementById("home").style.display = "none";
   document.getElementById("content").style.display = "block";
 
-if (section === "report") {
+if (section === "instructions") {
+    showTechnicalInstructions();
+    return;
+  }
+  if (section === "report") {
     showProblemReport();
     return;
   }
@@ -323,6 +336,121 @@ function showProblemReport() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
+}
+
+const technicalGuides = [
+  {
+    title: "Video trolley startup",
+    category: "Startup",
+    steps: [
+      "Check the trolley and visible cables for obvious damage before use. Report damage to the supervisor.",
+      "Follow the startup checklist for the video trolley and connected equipment.",
+      "Check that the expected camera pictures and screens are visible.",
+      "Open OBS Studio and Zoom in the order shown in the startup checklist."
+    ]
+  },
+  {
+    title: "Roland V-1SDI programme picture",
+    category: "Video switching",
+    steps: [
+      "Identify the picture that should be going to the audience.",
+      "Check the available input pictures on the multiview.",
+      "Check which source is selected on the PROGRAM row and compare it with the programme picture.",
+      "If the picture is still wrong, record what you observed and use Fault Diagnosis."
+    ]
+  },
+  {
+    title: "Front-of-house screens showing black",
+    category: "Screens",
+    steps: [
+      "Check whether one screen or both screens are affected.",
+      "Check whether the intended picture is visible on the Roland programme output display.",
+      "Visually inspect accessible cable connections for obvious damage or loose connectors. Ask the supervisor before changing connections during a meeting.",
+      "Record which displays and outputs are affected, then use Fault Diagnosis."
+    ]
+  },
+  {
+    title: "OBS Studio picture check",
+    category: "Recording and output",
+    steps: [
+      "Open OBS Studio on the output or recording PC as shown in the startup checklist.",
+      "Check that the expected scene and sources are visible.",
+      "Compare the preview with the picture expected for the meeting.",
+      "If a source is missing, note its name and what is visible elsewhere before reporting the problem."
+    ]
+  },
+  {
+    title: "Zoom picture check",
+    category: "Meeting output",
+    steps: [
+      "Open Zoom after OBS Studio, following the startup checklist.",
+      "Check the meeting picture preview against the expected source.",
+      "Compare the Zoom picture with the local screens and OBS preview.",
+      "Record where the picture differs and report the issue if it remains unresolved."
+    ]
+  },
+  {
+    title: "Record a fault clearly",
+    category: "Reporting",
+    steps: [
+      "Note the centre, date and equipment or area affected.",
+      "Describe what you actually saw and when it started.",
+      "List the checks or actions already taken.",
+      "Use Report a Problem to prepare and download a copy of the report."
+    ]
+  }
+];
+
+function showTechnicalInstructions() {
+  const container = document.getElementById("sectionBody");
+  container.innerHTML = `
+    <h2>Technical Instructions</h2>
+    <p>Find a practical guide, then open it to see the steps.</p>
+    <div class="guide-controls">
+      <label for="guideSearch">Search guides</label>
+      <input id="guideSearch" type="search" placeholder="e.g. Roland, screens or Zoom">
+    </div>
+    <p id="guideCount" aria-live="polite"></p>
+    <div id="guideList"></div>
+    <button class="action-button" id="guideStartup" type="button">Open startup checklist</button>
+    <button class="action-button" id="guideReport" type="button">Report a problem</button>`;
+  const search = document.getElementById("guideSearch");
+  const list = document.getElementById("guideList");
+  const count = document.getElementById("guideCount");
+  function renderGuides() {
+    const query = search.value.trim().toLowerCase();
+    const matches = technicalGuides.filter(guide =>
+      [guide.title, guide.category, ...guide.steps].join(" ").toLowerCase().includes(query)
+    );
+    list.replaceChildren();
+    count.textContent = matches.length + (matches.length === 1 ? " guide" : " guides");
+    for (const guide of matches) {
+      const card = document.createElement("details");
+      card.className = "guide-card";
+      const title = document.createElement("summary");
+      title.textContent = guide.title;
+      const category = document.createElement("p");
+      category.className = "guide-category";
+      category.textContent = guide.category;
+      const steps = document.createElement("ol");
+      for (const step of guide.steps) {
+        const item = document.createElement("li");
+        item.textContent = step;
+        steps.append(item);
+      }
+      card.append(title, category, steps);
+      list.append(card);
+    }
+    if (!matches.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "No guides match. Try another search.";
+      list.append(empty);
+    }
+  }
+  search.addEventListener("input", renderGuides);
+  document.getElementById("guideStartup").addEventListener("click", () => openSection("startup"));
+  document.getElementById("guideReport").addEventListener("click", () => openSection("report"));
+  renderGuides();
 }
 
 function showDiagnosis() {
