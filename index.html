@@ -151,6 +151,11 @@ input, select, textarea { max-width: 100%; font-size: max(16px, 1rem); }
 .guide-category { color: #53697c; font-size: 14px; }
 .guide-card ol { padding-left: 24px; line-height: 1.5; }
 .guide-card li { margin: 8px 0; }
+
+.development-note { color: #53697c; font-size: 14px; line-height: 1.45; }
+.development-card { background: #f3f6f9; padding: 15px; margin: 10px 0; border-radius: 10px; }
+.development-card label { display: block; font-weight: bold; margin-bottom: 8px; }
+.development-card select { width: 100%; font: inherit; font-size: 16px; padding: 10px; border: 1px solid #a8b8c7; border-radius: 8px; background: white; color: #202b38; }
 </style>
 </head>
 
@@ -224,7 +229,11 @@ function openSection(section) {
   document.getElementById("home").style.display = "none";
   document.getElementById("content").style.display = "block";
 
-if (section === "instructions") {
+if (section === "development") {
+    showTechnicianDevelopment();
+    return;
+  }
+  if (section === "instructions") {
     showTechnicalInstructions();
     return;
   }
@@ -451,6 +460,96 @@ function showTechnicalInstructions() {
   document.getElementById("guideStartup").addEventListener("click", () => openSection("startup"));
   document.getElementById("guideReport").addEventListener("click", () => openSection("report"));
   renderGuides();
+}
+
+const developmentSkills = [
+  ["startup", "Video trolley startup"],
+  ["switching", "Roland programme picture"],
+  ["screens", "Front-of-house screen checks"],
+  ["obs", "OBS Studio picture checks"],
+  ["zoom", "Zoom picture checks"],
+  ["report", "Recording a fault clearly"]
+];
+
+function showTechnicianDevelopment() {
+  const container = document.getElementById("sectionBody");
+  container.innerHTML = `
+    <h2>My Technician Development</h2>
+    <p>Track your practice for the skills used in the app.</p>
+    <p class="development-note">Progress is saved in this browser on this device. Anyone using this browser can see or change it.</p>
+    <p id="developmentCount" aria-live="polite"></p>
+    <div class="progress" role="progressbar" aria-label="Skills marked confident" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+      <div id="developmentFill" class="progress-fill"></div>
+    </div>
+    <div id="developmentList"></div>
+    <p id="developmentSave" class="development-note" aria-live="polite"></p>
+    <button class="action-button" id="developmentGuides" type="button">Open technical guides</button>`;
+  const key = "videoTechnicianDevelopment.v1";
+  const allowed = ["Not started", "Practising", "Confident"];
+  let progress = {};
+  let storageAvailable = true;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    if (saved && typeof saved === "object") {
+      for (const [id] of developmentSkills) {
+        if (allowed.includes(saved[id])) progress[id] = saved[id];
+      }
+    }
+  } catch (error) {
+    storageAvailable = false;
+  }
+  const list = document.getElementById("developmentList");
+  const message = document.getElementById("developmentSave");
+  function updateProgress() {
+    const confident = developmentSkills.filter(([id]) => progress[id] === "Confident").length;
+    const practising = developmentSkills.filter(([id]) => progress[id] === "Practising").length;
+    document.getElementById("developmentCount").textContent =
+      confident + " of " + developmentSkills.length + " confident · " + practising + " practising";
+    document.getElementById("developmentFill").style.width =
+      (confident / developmentSkills.length * 100) + "%";
+    const bar = container.querySelector('[role="progressbar"]');
+    bar.setAttribute("aria-valuemax", String(developmentSkills.length));
+    bar.setAttribute("aria-valuenow", String(confident));
+  }
+  function saveProgress() {
+    try {
+      localStorage.setItem(key, JSON.stringify(progress));
+      storageAvailable = true;
+    } catch (error) {
+      storageAvailable = false;
+    }
+    message.textContent = storageAvailable
+      ? "Progress saved on this device."
+      : "Browser storage is unavailable. Changes will last until you leave this screen.";
+  }
+  for (const [id, label] of developmentSkills) {
+    const card = document.createElement("div");
+    card.className = "development-card";
+    const title = document.createElement("label");
+    title.htmlFor = "skill-" + id;
+    title.textContent = label;
+    const select = document.createElement("select");
+    select.id = "skill-" + id;
+    for (const status of allowed) {
+      const option = document.createElement("option");
+      option.value = status;
+      option.textContent = status;
+      select.append(option);
+    }
+    select.value = progress[id] || "Not started";
+    select.addEventListener("change", () => {
+      progress[id] = select.value;
+      updateProgress();
+      saveProgress();
+    });
+    card.append(title, select);
+    list.append(card);
+  }
+  message.textContent = storageAvailable
+    ? "Changes save automatically on this device."
+    : "Browser storage is unavailable. Changes will last until you leave this screen.";
+  document.getElementById("developmentGuides").addEventListener("click", () => openSection("instructions"));
+  updateProgress();
 }
 
 function showDiagnosis() {
