@@ -580,6 +580,7 @@ function showDiagnosis() {
  
 let selectedSymptom = "";
 let diagnosisAnswers = [];
+let pgmAnswers = [];
 let questionNumber = 0;
 let pgmStep = 0;
 
@@ -630,6 +631,7 @@ function selectSymptom(index) {
 
   selectedSymptom = symptoms[index];
   diagnosisAnswers = [];
+  pgmAnswers = [];
   questionNumber = 0;
   if (index === 0) {
     pgmStep = 0;
@@ -671,6 +673,7 @@ function showPgmCheck() {
       <div class="note">
         If both front-of-house screens are still black, the fault may be further along the receiving equipment or screen connections. Ask the supervisor to investigate.
       </div>
+      <button class="action-button" onclick="openDiagnosisReport()">Create a report</button>
       <button class="action-button" onclick="showDiagnosis()">Return to fault list</button>
     `;
     return;
@@ -692,6 +695,7 @@ function showPgmCheck() {
 
 function recordPgmAnswer(answer) {
   const check = pgmChecks[pgmStep];
+  if (answer === "yes" || answer === "no") pgmAnswers[pgmStep] = answer;
 
   if (answer === "yes") {
     pgmStep++;
@@ -717,6 +721,7 @@ function recordPgmAnswer(answer) {
     <p>After checking, choose what happened:</p>
     <button class="menu-button" onclick="showPgmCheck()">Retest this check</button>
     <button class="menu-button" onclick="continuePgmCheck()">Still not working – next check</button>
+    <button class="action-button" onclick="openDiagnosisReport()">Report this problem</button>
   `;
 }
 
@@ -762,6 +767,26 @@ function recordDiagnosisAnswer(index) {
   askDiagnosisQuestion();
 }
 
+function openDiagnosisReport() {
+  const lines = ["Observed problem: " + selectedSymptom];
+  if (selectedSymptom === "Both front-of-house screens are black") {
+    pgmChecks.forEach((check, index) => {
+      if (pgmAnswers[index]) {
+        lines.push(check.question + " " + (pgmAnswers[index] === "yes" ? "Yes" : "No"));
+      }
+    });
+  } else {
+    diagnosisQuestions.forEach((question, index) => {
+      if (diagnosisAnswers[index]) {
+        lines.push(question.question + " " + diagnosisAnswers[index]);
+      }
+    });
+  }
+  openSection("report");
+  const form = document.getElementById("problemReport");
+  form.elements.namedItem("problem").value = lines.join("\n");
+}
+
 function showDiagnosisAnswers() {
   let html = `
     <h2>Initial Assessment</h2>
@@ -783,6 +808,7 @@ function showDiagnosisAnswers() {
       These answers describe the symptoms.
       They do not yet establish the cause.
     </div>
+    <button class="action-button" onclick="openDiagnosisReport()">Create a report</button>
     <button class="action-button" onclick="showDiagnosis()">
       Start another diagnosis
     </button>
